@@ -1,27 +1,40 @@
-import React from 'react';
-export default function Guidelines(){
-  const guidelines = [
-    { title:'Restrict Visitors', body:'Allow essential staff only. Keep visitor log and disinfect footwear.' },
-    { title:'Disinfection', body:'Regular cleaning and disinfection of equipment, feeding areas and boots.' },
-    { title:'Quarantine New Animals', body:'Keep new animals separate for minimum of 14 days and monitor health.' },
-    { title:'Separate Sick Animals', body:'Isolate sick animals immediately and contact veterinarian.' },
-    { title:'Buy From Trusted Sources', body:'Avoid unknown suppliers and quarantine any new arrivals.' },
-    { title:'Use Farm-specific Clothing', body:'Use dedicated boots and clothing while on the farm.' }
-  ];
+import React, { useEffect, useState } from 'react';
+import API from '../api';
+
+export default function Guidelines() {
+
+  // 1️⃣ State to store guidelines from database
+  const [guidelines, setGuidelines] = useState([]);
+
+  // 2️⃣ Fetch guidelines when page loads
+  useEffect(() => {
+    API.get('/assessment/guidelines')
+      .then(res => {
+        setGuidelines(res.data.guidelines);
+      })
+      .catch(err => {
+        console.log(err);
+      });
+  }, []);
+
+  // 3️⃣ UI to display guidelines
   return (
     <div className="container">
       <div className="card">
         <h2>Biosecurity Guidelines</h2>
-        <p className="small">Follow these best practices to reduce disease risk.</p>
+        <p>These guidelines are provided by Admin.</p>
       </div>
-      <div className="grid">
-        {guidelines.map((g,i)=>(
-          <div key={i} className="card">
-            <h3>{g.title}</h3>
-            <p>{g.body}</p>
-          </div>
-        ))}
-      </div>
+
+      {guidelines.length === 0 && (
+        <p>No guidelines added yet.</p>
+      )}
+
+      {guidelines.map(g => (
+        <div key={g._id} className="card">
+          <h3>{g.title}</h3>
+          <p>{g.description}</p>
+        </div>
+      ))}
     </div>
   );
 }

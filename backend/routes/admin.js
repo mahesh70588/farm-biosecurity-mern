@@ -3,6 +3,8 @@ const router = express.Router();
 const auth = require('../middleware/auth');
 const User = require('../models/User');
 const Assessment = require('../models/Assessment');
+const Guideline = require('../models/Guideline');
+
 
 // Admin middleware (quick)
 async function isAdmin(req, res, next) {
@@ -35,5 +37,19 @@ router.get('/assessments', auth, isAdmin, async (req, res) => {
     res.status(500).send('Server error');
   }
 });
+// ADD guideline
+router.post('/add-guideline', auth, isAdmin, async (req, res) => {
+  const { title, description } = req.body;
+  const guideline = new Guideline({ title, description });
+  await guideline.save();
+  res.json({ msg: 'Guideline added' });
+});
+
+// DELETE guideline
+router.delete('/delete-guideline/:id', auth, isAdmin, async (req, res) => {
+  await Guideline.findByIdAndDelete(req.params.id);
+  res.json({ msg: 'Guideline deleted' });
+});
+
 
 module.exports = router;

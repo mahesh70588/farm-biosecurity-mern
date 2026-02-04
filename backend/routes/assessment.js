@@ -3,6 +3,8 @@ const router = express.Router();
 const auth = require('../middleware/auth');
 const Assessment = require('../models/Assessment');
 const User = require('../models/User');
+const Guideline = require('../models/Guideline');
+
 
 // Helper: compute score & risk & recommendations
 function analyzeAnswers(answersObj) {
@@ -65,5 +67,10 @@ router.get('/latest', auth, async (req, res) => {
     res.status(500).send('Server error');
   }
 });
+router.get('/guidelines', async (req, res) => {
+  const guidelines = await Guideline.find().sort({ createdAt: -1 });
+  res.json({ guidelines });
+});
+
 
 module.exports = router;
